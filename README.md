@@ -1,5 +1,7 @@
 # Geely Galaxy L6 (G733 / SA8155P / Flyme Auto) VHAL & AdaptAPI Signal Reference
 
+**English** | [简体中文](README.zh-CN.md)
+
 > **Read-Only Vehicle Signal Documentation** for **2024 Geely Galaxy L6 (125km 1.5T 3DHT, SA8155P G733, Flyme Auto 2026.24.1, Android 11 / SDK 30)**.
 >
 > **Safety Disclaimer**: All properties, sensor IDs, and formulas in this repository are strictly for **read-only telemetry & visualization**. Never issue VHAL `set()` or `ICarFunction.setFunctionValue()` writes to powertrain, ADAS, or safety ECUs while driving.

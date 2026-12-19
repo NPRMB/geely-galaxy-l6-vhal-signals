@@ -1,100 +1,102 @@
-# Geely Galaxy L6 (G733 / SA8155P / Flyme Auto) VHAL & AdaptAPI Signal Reference
+# 吉利银河 L6 (G733 / SA8155P / Flyme Auto) VHAL 与 AdaptAPI 只读信号手册
 
-**English** | [简体中文](README.zh-CN.md)
+**简体中文** | [English](README.en.md) | [全量 2,108 项分类目录 (CATALOG.md)](CATALOG.md)
 
-> **Read-Only Vehicle Signal Documentation** for **2024 Geely Galaxy L6 (125km 1.5T 3DHT, SA8155P G733, Flyme Auto 2026.24.1, Android 11 / SDK 30)**.
+> **纯只读车辆信号文档**：适用于 **2024 款吉利银河 L6（125km 1.5T 3DHT，SA8155P G733 平台，Flyme Auto 2026.24.1，Android 11 / SDK 30）**。
 >
-> **Safety Disclaimer**: All properties, sensor IDs, and formulas in this repository are strictly for **read-only telemetry & visualization**. Never issue VHAL `set()` or `ICarFunction.setFunctionValue()` writes to powertrain, ADAS, or safety ECUs while driving.
+> **行车安全声明**：本仓库收录的所有属性 ID、传感器常量与换算公式仅用于 **只读数据采集与可视化展示**。严禁在任何情况下对动力总成、智驾或安全相关 ECU 调用 VHAL `set()` 或 `ICarFunction.setFunctionValue()` 写入接口。
 
 ---
 
-## Highlights
+## 核心亮点
 
-- **Verified on real hardware** (stationary + live road driving telemetry).
-- Covers **two read-only data channels**:
-  1. **Android HIDL VHAL** (`android.hardware.automotive.vehicle@2.0::IVehicle` — 2,119 property definitions in [`g733_vhal_dict.json`](g733_vhal_dict.json)).
-  2. **ECarX AdaptAPI** (`/system/framework/ecarx.adaptapi.jar` — read-only reflection for OEM-calibrated Fuel %, EV/Fuel/Total Range, IPK Speed, 4-Way Drive Mode, and 50km/100km Consumption).
-- Machine-readable calibrated definitions in [`signals_verified.json`](signals_verified.json).
+- **全部经实车静态 + 真实道路行驶录屏核验**，非纸面猜测。
+- 覆盖 **两套只读数据通道**：
+  1. **Android HIDL VHAL**（`android.hardware.automotive.vehicle@2.0::IVehicle` — 完整 2,108 项属性字典见 [`g733_vhal_dict.json`](g733_vhal_dict.json)）。
+  2. **ECarX AdaptAPI**（`/system/framework/ecarx.adaptapi.jar` — 只读反射读取原厂校准油量、纯电/燃油/总续航、仪表精确车速、4 驾驶模式及近 50km/100km 能耗）。
+- 机器可读结构化校准表见 [`signals_verified.json`](signals_verified.json)。
 
 ---
 
-## 1. Powertrain, 3DHT Physical Gear & HV Battery (HIDL VHAL)
+## 1. 动力总成、3DHT 物理挡位与高压三电（HIDL VHAL 只读）
 
-| Property ID (Hex) | OEM Signal Name | Description | Verified Formula / Enum | Status |
+| 属性 ID (Hex) | 原厂信号名 | 含义 | 实车校准公式 / 枚举 | 验真状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| `0x21401DA3` | `CLUSTER_POWERFLOW_ENGSPDDISPD` | **1.5T Engine RPM** | `raw * 0.5` (RPM; idle-gen ~1298, direct-drive ~2123) | Road-verified |
-| `0x21401DCA` | `CLUSTER_POWERFLOW_ENGSTSDISPD` | Engine State | Enum (`5/6/7/9` running states) | Road-verified |
-| `0x21401A01` | `CLUSTER_GEAR_GEARLVRINDCN` | Gear Lever | `0=P, 1=R, 2=N, 3=D, 4=M` | Road-verified |
-| `0x21403204` | `HU_PTGEARACT` | **3DHT Physical Gear** | `1=D1, 2=D2, 3=D3` (real physical gear shifts) | Road-verified |
-| `0x21401DA4` | `CLUSTER_POWERFLOW_PTFLOWSTS` | **Hybrid Power Flow Mode** | `0=NotReady, 2/5=EngineDirect, 6=EVDrive, 7=Idle, 9=ParkGen, 10=EVRegen, 11/12=HybridRegen, 14=SeriesRange, 15=ParallelHEV` | Road-verified |
-| `0x21401DDB` | `CLUSTER_POWERFLOW_TOTDRVPWR` | Total Drive Power | `raw - 1000` (kW; negative = regen) | Road-verified |
-| `0x21401D9F` | `CLUSTER_POWERFLOW_PWRPCT` | Power Percentage | `raw * 0.1` (%) | Road-verified |
-| `0x21401DA7` | `CLUSTER_POWERFLOW_REGENLVL` | Regen Level | `0..3` | Road-verified |
-| `0x21401A79` | `CLUSTER_FIXDISPLAY_SOC` | HV Battery SOC | `raw * 0.1` (%) | Road-verified |
-| `0x21401DB9` | `HV_VOLTAGE` | HV Bus Voltage | `raw * 0.25` (V) | Road-verified |
-| `0x21601DBA` | `HV_CURRENT` | HV Bus Current | `(raw - 16384) * 0.05` (A; negative = charge) | Road-verified |
-| `0x21403238` | `HV_CONV_PWR` | DC/DC Converter Power | `raw * 0.1` (kW) | Road-verified |
+| `0x21401DA3` | `CLUSTER_POWERFLOW_ENGSPDDISPD` | **1.5T 发动机转速** | `raw × 0.5`（RPM；驻车发电 ~1298，直驱 ~2123） | 实车道路验真 |
+| `0x21401DCA` | `CLUSTER_POWERFLOW_ENGSTSDISPD` | 发动机运行状态 | 枚举（`5/6/7/9` 运行状态） | 实车道路验真 |
+| `0x21401A01` | `CLUSTER_GEAR_GEARLVRINDCN` | 换挡杆位置 | `0=P, 1=R, 2=N, 3=D, 4=M` | 实车道路验真 |
+| `0x21403204` | `HU_PTGEARACT` | **3DHT 真实物理挡位** | `1=D1, 2=D2, 3=D3`（实车已测出真实换挡跳变） | 实车道路验真 |
+| `0x21401DA4` | `CLUSTER_POWERFLOW_PTFLOWSTS` | **混动能量流模式** | `0=未就绪, 2/5=发动直驱, 6=纯电驱动, 7=静止待机, 9=驻车发电, 10=纯电回收, 11/12=混动回收, 14=串联增程, 15=并联混动` | 实车道路验真 |
+| `0x21401DDB` | `CLUSTER_POWERFLOW_TOTDRVPWR` | 综合驱动功率 | `raw - 1000`（kW；负值为动能回收） | 实车道路验真 |
+| `0x21401D9F` | `CLUSTER_POWERFLOW_PWRPCT` | 动力输出占比 | `raw × 0.1`（%） | 实车道路验真 |
+| `0x21401DA7` | `CLUSTER_POWERFLOW_REGENLVL` | 动能回收等级 | `0~3` 挡 | 实车道路验真 |
+| `0x21401A79` | `CLUSTER_FIXDISPLAY_SOC` | 动力电池精确电量 SOC | `raw × 0.1`（%） | 实车道路验真 |
+| `0x21401DB9` | `HV_VOLTAGE` | 高压母线电压 | `raw × 0.25`（V） | 实车道路验真 |
+| `0x21601DBA` | `HV_CURRENT` | 高压母线电流 | `(raw - 16384) × 0.05`（A；负值为充电） | 实车道路验真 |
+| `0x21403238` | `HV_CONV_PWR` | DC/DC 转换功率 | `raw × 0.1`（kW） | 实车道路验真 |
 
 ---
 
-## 2. Speed, Pedals, Turn Signals, TPMS & Maintenance (HIDL VHAL)
+## 2. 车速、踏板、转向灯、胎压与保养（HIDL VHAL 只读）
 
-| Property ID (Hex) | OEM Signal Name | Description | Verified Formula / Enum | Status |
+| 属性 ID (Hex) | 原厂信号名 | 含义 | 实车校准公式 / 枚举 | 验真状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| `0x21401B54` | `CLUSTER_FIXDISPLAY_VEHSPDLGTA` | Cluster Vehicle Speed | `raw * 0.015` (km/h, matches IPK `< 0.1 km/h`) | Road-verified |
-| `0x21601DC8` | `ACCEL_PEDAL` | Accelerator Pedal | `raw * 0.01` (0–100%) | Road-verified |
-| `0x21403196` | `BRAKE_PEDAL` | Brake Pedal | `raw / 64.0` (steps of 256; `> 0` = brake pressed) | Road-verified |
-| `0x21401CEF` | `STEER_ANGLE` | Steering Wheel Angle | `raw * 0.1` (deg) | Road-verified |
-| `0x21401664` | `APA_EXTRLTGSTSTURNINDRLE` | **Left Turn Signal** | `0=Off, 1=On` *(AOSP `0x11400408` stays 0)* | Road-verified |
-| `0x21401665` | `APA_EXTRLTGSTSTURNINDRRI` | **Right Turn Signal** | `0=Off, 1=On` | Road-verified |
-| `0x21402009` | `LCM_INDCRDISP` | Turn Indicator Display | `0=Off, 1=Left, 2=Right` | Road-verified |
-| `0x214031CD / CE / CF` | `ODO_TOTAL / EV / ENG` | Total / EV / Engine Odometer | `raw * 0.1` (km) | Road-verified |
-| `0x214031D1 / D0` | `OIL_HEALTH / OIL_DAYS` | Engine Oil Life / Days | Integer (% / days) | Road-verified |
-| `0x21401B52 / 3157` | `AMBIENT_TEMP / CABIN_TEMP` | Ambient / Cabin Temp | `raw * 0.1 - 75` / `raw * 0.1 - 50` (°C) | Road-verified |
-| `0x21403243` | `HU_EGYAVGCNSDSTSG` | Avg Consumption Window | `0=Last 50km, 1=Last 100km` | Verified |
-| TPMS (4 Wheels) | `TPMS_FL/FR/RL/RR_P & T` | Tire Pressure & Temp | Pressure `raw * 1.3725` (kPa), Temp `raw - 50` (°C) | Road-verified |
+| `0x21401B54` | `CLUSTER_FIXDISPLAY_VEHSPDLGTA` | 仪表车速 | `raw × 0.015`（km/h，与 IPK 误差 `< 0.1 km/h`） | 实车道路验真 |
+| `0x21601DC8` | `ACCEL_PEDAL` | 油门踏板开度 | `raw × 0.01`（0–100%） | 实车道路验真 |
+| `0x21403196` | `BRAKE_PEDAL` | 刹车踏板开度 | `raw / 64.0`（原始步进 256，`> 0` 即踩刹车） | 实车道路验真 |
+| `0x21401CEF` | `STEER_ANGLE` | 方向盘转角 | `raw × 0.1`（°） | 实车道路验真 |
+| `0x21401664` | `APA_EXTRLTGSTSTURNINDRLE` | **左转向灯** | `0=灭, 1=亮` *(AOSP `0x11400408` 恒为 0)* | 实车道路验真 |
+| `0x21401665` | `APA_EXTRLTGSTSTURNINDRRI` | **右转向灯** | `0=灭, 1=亮` | 实车道路验真 |
+| `0x21402009` | `LCM_INDCRDISP` | 灯光控制转向显示 | `0=关, 1=左转, 2=右转` | 实车道路验真 |
+| `0x214031CD / CE / CF` | `ODO_TOTAL / EV / ENG` | 总里程 / 纯电 / 用油里程 | `raw × 0.1`（km） | 实车道路验真 |
+| `0x214031D1 / D0` | `OIL_HEALTH / OIL_DAYS` | 机油寿命 / 保养剩余天数 | 整数（% / 天） | 实车道路验真 |
+| `0x21401B52 / 3157` | `AMBIENT_TEMP / CABIN_TEMP` | 车外温度 / 车内温度 | `raw × 0.1 - 75` / `raw × 0.1 - 50`（°C） | 实车道路验真 |
+| `0x21403243` | `HU_EGYAVGCNSDSTSG` | 平均能耗统计窗口 | `0=近50km, 1=近100km` | 实车验真 |
+| 四轮胎压 / 胎温 | `TPMS_FL/FR/RL/RR_P & T` | 四轮胎压与胎温 | 胎压 `raw × 1.3725`（kPa），胎温 `raw - 50`（°C） | 实车道路验真 |
 
 ---
 
-## 3. OEM Calibrated Fuel, Range, Consumption & 4-Way Drive Mode (`ecarx.adaptapi.jar`)
+## 3. 原厂校准油量、续航、能耗与 4 种驾驶模式（`ecarx.adaptapi.jar` 只读）
 
-> **Important Note**: Standard AOSP VHAL `FUEL_LEVEL (0x11600307)` and `RANGE_REMAINING (0x11600308)` return static placeholder stubs on G733 (`15000` / `50000`). Use read-only `ecarx.adaptapi.jar` reflection instead.
+> **注意**：G733 平台上 AOSP 通用 `FUEL_LEVEL (0x11600307)` 与 `RANGE_REMAINING (0x11600308)` 返回的是写死占位假值（`15000` / `50000`），必须通过只读反射读取 `ecarx.adaptapi.jar`。
 
-| Interface & ID | Constant Name | Description | Verified Formula / Enum | Status |
+| 接口与常量 ID | 原厂常量名 | 含义 | 实车校准公式 / 枚举 | 验真状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| `ISensor` `1055232` | `SENSOR_TYPE_CAR_SPEED_FROM_IPK` | **IPK Exact Speed** | `raw * 3.6` *(raw unit is `m/s`)* | Road-verified |
-| `ISensor` `1054976` | `SENSOR_TYPE_ENDURANCE_MILEAGE_EV` | **EV Remaining Range** | Integer (km) | Road-verified |
-| `ISensor` `1054720` | `SENSOR_TYPE_ENDURANCE_MILEAGE_FUEL` | **Fuel Remaining Range** | Integer (km) | Road-verified |
-| `ISensor` `1050624` | `SENSOR_TYPE_ENDURANCE_MILEAGE` | **Total Combined Range** | Integer (km) | Road-verified |
-| `IVirtualSensor` `4211968` | `TYPE_FUEL_PERCENTAGE` | **Real Fuel Level %** | 0–100 (%) | Road-verified |
-| `IVirtualSensor` `4194560` | `TYPE_AVG_FUEL_CONSUMPTION` | Cumulative Avg Fuel | `raw * 0.1` (L/100km) | Road-verified |
-| `IVirtualSensor` `4195328` | `TYPE_AVG_ENERGY_CONSUMPTION` | Avg Electricity Consumption | kWh/100km | SDK-verified |
-| `ITripData` `20480` | `IAverageConsumption` | **50km / 100km Elec & Fuel** | `getAverageConsumptionEn50km/100km()`, `Oil50km/100km()` | SDK-verified |
-| `ICarFunction` `570491136` | `DM_FUNC_DRIVE_MODE_SELECT` | **4-Way Drive Mode** | **`570491158`=Smart, `570491138`=EV, `570491137`=Range, `570491139`=Sport** | Road-verified |
+| `ISensor` `1055232` | `SENSOR_TYPE_CAR_SPEED_FROM_IPK` | **仪表精确车速** | `raw × 3.6` *(原值单位为 `m/s`)* | 实车道路验真 |
+| `ISensor` `1054976` | `SENSOR_TYPE_ENDURANCE_MILEAGE_EV` | **纯电剩余续航** | 直接整数（km） | 实车道路验真 |
+| `ISensor` `1054720` | `SENSOR_TYPE_ENDURANCE_MILEAGE_FUEL` | **燃油剩余续航** | 直接整数（km） | 实车道路验真 |
+| `ISensor` `1050624` | `SENSOR_TYPE_ENDURANCE_MILEAGE` | **综合总续航** | 直接整数（km） | 实车道路验真 |
+| `IVirtualSensor` `4211968` | `TYPE_FUEL_PERCENTAGE` | **真实油量百分比** | 0–100（%） | 实车道路验真 |
+| `IVirtualSensor` `4194560` | `TYPE_AVG_FUEL_CONSUMPTION` | 累计平均油耗 | `raw × 0.1`（L/100km） | 实车道路验真 |
+| `IVirtualSensor` `4195328` | `TYPE_AVG_ENERGY_CONSUMPTION` | 平均电耗 | kWh/100km | SDK 核验 |
+| `ITripData` `20480` | `IAverageConsumption` | **近 50km / 100km 电耗与油耗数组** | `getAverageConsumptionEn50km/100km()`、`Oil50km/100km()` | SDK 核验 |
+| `ICarFunction` `570491136` | `DM_FUNC_DRIVE_MODE_SELECT` | **4 种驾驶模式** | **`570491158`=智能, `570491138`=纯电, `570491137`=增程, `570491139`=性能** | 实车道路验真 |
 
 ---
 
-## 4. ADAS, ACC/ICC, TSR & 11-Object SR (HIDL VHAL — 245 `CLUSTER_ADAS_*` Properties)
+## 4. 智驾 ACC / ICC / TSR 与 11 目标 SR（HIDL VHAL，245 项 `CLUSTER_ADAS_*`）
 
-| Property ID (Hex) | OEM Signal Name | Description | Verified Formula / Enum | Status |
+| 属性 ID (Hex) | 原厂信号名 | 含义 | 实车校准公式 / 枚举 | 验真状态 |
 | :--- | :--- | :--- | :--- | :--- |
-| `0x21401AC3` | `CLUSTER_ADAS_ASYALGTINDCR` | Longitudinal Cruise Indicator | `1=Off, 2=Active, 3=Standby, 4=Override` | Road-verified |
-| `0x21401AC2` | `CLUSTER_ADAS_ASYALATINDCR` | Lateral Centering Indicator | `1=Off, 2=Standby, 6=ICC/G-Pilot Active` | Road-verified |
-| `0x21401AC5` | `CLUSTER_ADAS_ASYAUTDRVCTRLTYP` | Assist Control Type | `1=ACC, 2=ICC/G-Pilot` | Road-verified |
-| `0x21401B9E` | `CLUSTER_ADAS_DISPSPDSETFORLGTCTRL` | **ACC/ICC Set Speed** | **`Math.round(raw * 0.1125)`** (km/h; e.g. `266→30`, `355→40`) | Road-verified |
-| `0x21401B9F` | `CLUSTER_ADAS_DISPTSLLNFOFORLGTCTRL` | Following Time Gap | `1..3` bars | Road-verified |
-| `0x21401A27 / 1AD4` | `SPDLIMFIRST / SPDLIMCAMFIRST` | **TSR Speed Limit Sign** | Integer (km/h) | Road-verified |
-| `0x21401B18` | `CLUSTER_ADAS_ASYROADCRVT` | **Road Curvature** | `raw - 128` (`128` = straight) | Road-verified |
-| `0x21401ADE / 1AFB` | `ASYLINELEPAHPRMA / ASYLINERIPAHPRMA` | Left / Right Lane Offset | `(raw - 3000) * 0.01` (m; e.g. `+1.9m / -1.9m`) | Road-verified |
-| `0x21401AEA/B, 1B03/4` | `ASYLINELE/RI TYP & COLOR` | Lane Line Type & Color | Dashed/Solid, Normal/Blue/Amber/Red | Road-verified |
-| `0x21401A19 / 1A1A` | `CLUSTER_CHIME_LCMAINDCNLE / RI` | Left / Right Blind-Spot Radar | `0=Clear, >0=Warning` | SDK-verified |
-| `0x21401B6F..1BC9` | `CLUSTER_ADAS_HMIMOVGOBJ 1..11` | **11 Surrounding SR Objects** | `TYP`(1=Car, 2=Truck, 3=Moto, 4=Ped), `x=(raw-250)*0.1m`, `y=raw-30m`, `hd=raw*0.1°`, `col`(1=ACC Lock) | Road-verified |
+| `0x21401AC3` | `CLUSTER_ADAS_ASYALGTINDCR` | 纵向巡航指示 | `1=关, 2=激活, 3=待机, 4=超控` | 实车道路验真 |
+| `0x21401AC2` | `CLUSTER_ADAS_ASYALATINDCR` | 横向车道居中指示 | `1=关, 2=待机, 6=ICC领航激活` | 实车道路验真 |
+| `0x21401AC5` | `CLUSTER_ADAS_ASYAUTDRVCTRLTYP` | 辅助驾驶类型 | `1=ACC, 2=ICC/G-Pilot` | 实车道路验真 |
+| `0x21401B9E` | `CLUSTER_ADAS_DISPSPDSETFORLGTCTRL` | **ACC/ICC 设定巡航速度** | **`Math.round(raw × 0.1125)`**（km/h；如 `266→30`, `355→40`） | 实车道路验真 |
+| `0x21401B9F` | `CLUSTER_ADAS_DISPTSLLNFOFORLGTCTRL` | 跟车时距挡位 | `1~3` 格 | 实车道路验真 |
+| `0x21401A27 / 1AD4` | `SPDLIMFIRST / SPDLIMCAMFIRST` | **TSR 道路限速标志** | 直接整数（km/h） | 实车道路验真 |
+| `0x21401B18` | `CLUSTER_ADAS_ASYROADCRVT` | **前方道路曲率** | `raw - 128`（`128` 为直道） | 实车道路验真 |
+| `0x21401ADE / 1AFB` | `ASYLINELEPAHPRMA / ASYLINERIPAHPRMA` | 左右车道线横向距离 | `(raw - 3000) × 0.01`（m；如 `+1.9m / -1.9m`） | 实车道路验真 |
+| `0x21401AEA/B, 1B03/4` | `ASYLINELE/RI TYP & COLOR` | 车道线虚实与颜色 | 虚线/实线，正常/智驾蓝/预警黄/压线红 | 实车道路验真 |
+| `0x21401A19 / 1A1A` | `CLUSTER_CHIME_LCMAINDCNLE / RI` | 左右盲区雷达预警 | `0=无, >0=预警` | SDK 核验 |
+| `0x21401B6F..1BC9` | `CLUSTER_ADAS_HMIMOVGOBJ 1..11` | **周围 11 个移动目标 SR** | `TYP`(1=轿车, 2=货车, 3=两轮, 4=行人), `x=(raw-250)×0.1m`, `y=raw-30m`, `hd=raw×0.1°`, `col`(1=ACC锁车) | 实车道路验真 |
 
 ---
 
-## Repository Files
+## 仓库文件说明
 
-- [`README.md`](README.md) — Human-readable verified signal tables and calibration notes.
-- [`signals_verified.json`](signals_verified.json) — Machine-readable JSON schema of all verified VHAL & AdaptAPI signals.
-- [`g733_vhal_dict.json`](g733_vhal_dict.json) — Complete 2,119-property G733 VHAL ID-to-name dictionary.
-- [`LICENSE`](LICENSE) — MIT License.
+- [`README.md`](README.md) — 简体中文版首页（当前文件）。
+- [`README.en.md`](README.en.md) — English version.
+- [`CATALOG.md`](CATALOG.md) — 全量 2,108 项 VHAL 信号按模块分类目录（含 1,228 项实车可读标记 `✅`）。
+- [`signals_verified.json`](signals_verified.json) — 机器可读的结构化校准定义 JSON。
+- [`g733_vhal_dict.json`](g733_vhal_dict.json) — 完整 2,108 项 G733 VHAL 属性 ID→原厂名称对照字典。
+- [`LICENSE`](LICENSE) — MIT 开源协议。

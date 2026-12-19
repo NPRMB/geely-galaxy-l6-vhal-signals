@@ -4,6 +4,8 @@
 
 > **Read-Only Vehicle Signal Documentation** for **2024 Geely Galaxy L6 (125km 1.5T 3DHT, SA8155P G733, Flyme Auto 2026.24.1, Android 11 / SDK 30)**.
 >
+> **Geely Galaxy L7 Compatibility & Passenger Screen Note**: **Geely Galaxy L7** (sharing the same SA8155P / Flyme Auto platform) is theoretically compatible with the same VHAL & AdaptAPI definitions. In Android `DisplayManager`, the **Galaxy L7 passenger screen corresponds to `displayId = 1` (`2880×1080`)**, while the main center screen is `displayId = 0` (`1440×1920`).
+>
 > **Safety Disclaimer**: All properties, sensor IDs, and formulas in this repository are strictly for **read-only telemetry & visualization**. Never issue VHAL `set()` or `ICarFunction.setFunctionValue()` writes to powertrain, ADAS, or safety ECUs while driving.
 
 ---

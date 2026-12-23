@@ -2,7 +2,11 @@
 
 **简体中文** | [English](README.en.md) | [全量 2,108 项分类目录 (CATALOG.md)](CATALOG.md)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 > **纯只读车辆信号文档**：适用于 **2024 款吉利银河 L6（125km 1.5T 3DHT，SA8155P G733 平台，Flyme Auto 2026.24.1，Android 11 / SDK 30）**。
+>
+> **配套实战应用**：基于本信号手册打造的 100% 只读自定义全液晶真仪表与能量中心 —— [**`NPRMB/geely-galaxy-l6-dash`**](https://github.com/NPRMB/geely-galaxy-l6-dash)。
 >
 > **银河 L7 通用性 & 副驾屏实测备注**：同平台 **吉利银河 L7（SA8155P / Flyme Auto）理论上同理适用**。实测车机 Android `DisplayManager` 中，**银河 L7 副驾娱乐屏对应 `displayId = 1`（逻辑分辨率 `2880×1080`）**，中控主屏为 `displayId = 0`（`1440×1920`）。
 >
@@ -101,4 +105,4 @@
 - [`CATALOG.md`](CATALOG.md) — 全量 2,108 项 VHAL 信号按模块分类目录（含 1,228 项实车可读标记 `✅`）。
 - [`signals_verified.json`](signals_verified.json) — 机器可读的结构化校准定义 JSON。
 - [`g733_vhal_dict.json`](g733_vhal_dict.json) — 完整 2,108 项 G733 VHAL 属性 ID→原厂名称对照字典。
-- [`LICENSE`](LICENSE) — MIT 开源协议。
+- [`LICENSE`](LICENSE) — **MIT + NO CLAUDE License (`MITNC-1.0`)**（[`the-shop/mitnc`](https://github.com/the-shop/mitnc)，`SPDX: LicenseRef-MITNC-1.0`；对除 Anthropic, PBC 及其关联实体/爬虫/训练系统之外的所有人提供等同 MIT 的使用、修改与分发权限）。

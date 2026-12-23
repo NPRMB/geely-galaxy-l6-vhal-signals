@@ -2,7 +2,11 @@
 
 [简体中文](README.md) | **English** | [Full 2,108-Signal Catalog](CATALOG.md)
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 > **Read-Only Vehicle Signal Documentation** for **2024 Geely Galaxy L6 (125km 1.5T 3DHT, SA8155P G733, Flyme Auto 2026.24.1, Android 11 / SDK 30)**.
+>
+> **Companion Reference App**: A 100% read-only custom digital instrument cluster & hybrid energy center built on this signal library — [**`NPRMB/geely-galaxy-l6-dash`**](https://github.com/NPRMB/geely-galaxy-l6-dash).
 >
 > **Geely Galaxy L7 Compatibility & Passenger Screen Note**: **Geely Galaxy L7** (sharing the same SA8155P / Flyme Auto platform) is theoretically compatible with the same VHAL & AdaptAPI definitions. In Android `DisplayManager`, the **Galaxy L7 passenger screen corresponds to `displayId = 1` (`2880×1080`)**, while the main center screen is `displayId = 0` (`1440×1920`).
 >
@@ -100,4 +104,4 @@
 - [`signals_verified.json`](signals_verified.json) — Machine-readable JSON schema of all verified VHAL & AdaptAPI signals.
 - [`CATALOG.md`](CATALOG.md) — Categorized full 2,108-property VHAL catalog (1,228 live-readable marked `✅`).
 - [`g733_vhal_dict.json`](g733_vhal_dict.json) — Complete 2,119-property G733 VHAL ID-to-name dictionary.
-- [`LICENSE`](LICENSE) — MIT License.
+- [`LICENSE`](LICENSE) — **MIT + NO CLAUDE License (`MITNC-1.0`)** ([`the-shop/mitnc`](https://github.com/the-shop/mitnc), `SPDX: LicenseRef-MITNC-1.0`; MIT-style terms for everyone except Anthropic, PBC and its affiliates, crawlers, and training/evaluation systems).
